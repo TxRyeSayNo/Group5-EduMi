@@ -1,4 +1,5 @@
-import React, { useState, useEffect, useMemo } from "react";
+import React, { useState, useEffect, useCallback } from "react";
+import { ClassroomSearchBar } from "../components/ClassroomSearchBar";
 import { Classroom, CreateClassroomPayload } from "../types";
 import { fetchClassrooms, createClassroom, updateClassroom, deleteClassroom, joinClassroom } from "../api/classes";
 
@@ -25,22 +26,27 @@ export function ClassroomsPage() {
   const [joinCode, setJoinCode] = useState("");
   const [joining, setJoining] = useState(false);
 
-  // Filter & Search states
+  // Filter & Search states (US-04)
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedSubject, setSelectedSubject] = useState<string>("all");
 
-  useEffect(() => {
-    loadClassrooms();
+  const handleSearchChange = useCallback((query: string) => {
+    setSearchQuery(query);
   }, []);
 
-  async function loadClassrooms() {
+  useEffect(() => {
+    loadClassrooms(searchQuery, selectedSubject);
+  }, [searchQuery, selectedSubject]);
+
+  async function loadClassrooms(q?: string, subjectFilter?: string) {
     setLoading(true);
     setApiError(null);
     try {
-      const data = await fetchClassrooms();
+      const data = await fetchClassrooms({ q, subject: subjectFilter });
       setClassrooms(data);
-    } catch (err: any) {
-      setApiError(err.message || "Failed to load classrooms");
+    } catch (err: unknown) {
+      const message = err instanceof Error ? err.message : "Failed to load classrooms";
+      setApiError(message);
     } finally {
       setLoading(false);
     }
@@ -160,23 +166,7 @@ export function ClassroomsPage() {
     setTimeout(() => setToastMessage(null), 4000);
   }
 
-  const filteredClassrooms = useMemo(() => {
-    return classrooms.filter((c) => {
-      // Subject filter
-      if (selectedSubject !== "all" && c.subject !== selectedSubject) return false;
-
-      // Keyword search
-      if (searchQuery.trim()) {
-        const q = searchQuery.toLowerCase();
-        const matchesName = c.name.toLowerCase().includes(q);
-        const matchesSub = c.subject.toLowerCase().includes(q);
-        const matchesCode = c.code.toLowerCase().includes(q);
-        const matchesTeacher = c.teacherName.toLowerCase().includes(q);
-        return matchesName || matchesSub || matchesCode || matchesTeacher;
-      }
-      return true;
-    });
-  }, [classrooms, selectedSubject, searchQuery]);
+  const filteredClassrooms = classrooms;
 
   return (
     <div className="container">
@@ -300,42 +290,18 @@ export function ClassroomsPage() {
 
         {/* List Panel */}
         <section className="list-card">
-          <div className="filter-bar">
-            <div className="search-box">
-              <input
-                type="text"
-                placeholder="🔍 Tìm theo tên lớp, mã lớp hoặc môn..."
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-              />
-            </div>
-            <div className="filter-buttons">
-              <button
-                className={`btn-filter ${selectedSubject === "all" ? "active" : ""}`}
-                onClick={() => setSelectedSubject("all")}
-              >
-                Tất cả ({classrooms.length})
-              </button>
-              <button
-                className={`btn-filter ${selectedSubject === "Toán học" ? "active" : ""}`}
-                onClick={() => setSelectedSubject("Toán học")}
-              >
-                Toán
-              </button>
-              <button
-                className={`btn-filter ${selectedSubject === "Tiếng Anh" ? "active" : ""}`}
-                onClick={() => setSelectedSubject("Tiếng Anh")}
-              >
-                Tiếng Anh
-              </button>
-            </div>
-          </div>
+          <ClassroomSearchBar
+            selectedSubject={selectedSubject}
+            totalCount={classrooms.length}
+            onSearchChange={handleSearchChange}
+            onSubjectChange={setSelectedSubject}
+          />
 
           {loading ? (
             <div className="loading-state">Đang tải danh sách lớp học...</div>
           ) : filteredClassrooms.length === 0 ? (
             <div className="empty-state">
-              <p>📭 Chưa có lớp học nào phù hợp.</p>
+              <p>📭 No classrooms found</p>
             </div>
           ) : (
             <div className="classroom-grid">

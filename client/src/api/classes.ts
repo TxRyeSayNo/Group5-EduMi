@@ -1,12 +1,27 @@
 import { Classroom, CreateClassroomPayload, UpdateClassroomPayload } from "../types";
 
-export async function fetchClassrooms(): Promise<Classroom[]> {
-  const response = await fetch("/api/classes");
+export interface FetchClassroomsParams {
+  q?: string;
+  subject?: string;
+}
+
+export async function fetchClassrooms(params?: FetchClassroomsParams): Promise<Classroom[]> {
+  const searchParams = new URLSearchParams();
+  if (params?.q && params.q.trim()) {
+    searchParams.set("q", params.q.trim());
+  }
+  if (params?.subject && params.subject !== "all") {
+    searchParams.set("subject", params.subject);
+  }
+  const queryString = searchParams.toString();
+  const url = queryString ? `/api/classes?${queryString}` : "/api/classes";
+
+  const response = await fetch(url);
   if (!response.ok) {
-    const errorData = await response.json().catch(() => ({}));
+    const errorData = (await response.json().catch(() => ({}))) as { error?: string };
     throw new Error(errorData.error || "Failed to fetch classrooms");
   }
-  return response.json();
+  return response.json() as Promise<Classroom[]>;
 }
 
 export async function createClassroom(payload: CreateClassroomPayload): Promise<Classroom> {
