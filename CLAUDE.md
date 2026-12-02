@@ -19,7 +19,10 @@ Spec: docs/PRD.md (User stories US-01..US-05).
 - DB migrate:    cd server && npx prisma migrate dev --name init
 - DB studio:     cd server && npx prisma studio
 - Lint:          npm run lint
-- Test:          npm test           # (not set up yet - Session 4)
+- Test (all):    npm test           # Vitest (server API + unit & client unit)
+- Test one file: npx vitest run server/tests/classes.test.ts
+- E2E:           npm run test:e2e   # Playwright (auto-starts dev servers)
+- E2E with UI:   npx playwright test --ui
 
 ## Folder structure
 client/src/pages/        one file per page (ClassroomsPage.tsx)
@@ -48,3 +51,10 @@ logs/                    individual AI Engineering Logs (logs/<name>.md)
 - Never read, create or edit .env. Use .env.example for new variables.
 - Do not add npm dependencies without asking first and explaining why.
 - Only implement what is asked; do not refactor or edit unrelated lines (avoids merge conflicts between pairs). List suggestions separately.
+
+## Testing rules
+- Never change or delete tests to make them pass without asking. If a test looks wrong, stop and explain.
+- Never hard-code values from test data in application code.
+- Tests use server/.env.test (test.db), never the dev database (dev.db).
+- Server test files run sequentially (fileParallelism: false) and clean tables in beforeEach.
+- E2E tests in e2e/ must use accessible role/label locators (getByRole, getByLabel), not brittle CSS selectors.

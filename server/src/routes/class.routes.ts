@@ -1,9 +1,8 @@
 import { Router, Request, Response } from "express";
-import { PrismaClient } from "@prisma/client";
+import { prisma } from "../db.js";
 import { createClassroomSchema, updateClassroomSchema } from "../schemas/class.schema.js";
 
 const router = Router();
-const prisma = new PrismaClient();
 
 // Helper: generate random 6-character class code (uppercase letters + numbers)
 function generateClassCode(): string {

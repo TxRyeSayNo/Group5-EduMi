@@ -1,12 +1,11 @@
 import { Router, Request, Response } from "express";
-import { PrismaClient } from "@prisma/client";
+import { prisma } from "../db.js";
 import {
   joinClassroomSchema,
   updateEnrollmentStatusSchema,
 } from "../schemas/enrollment.schema.js";
 
 const router = Router();
-const prisma = new PrismaClient();
 
 // POST /api/classes/join - Student joins a classroom using its 6-character code
 router.post("/join", async (req: Request, res: Response) => {

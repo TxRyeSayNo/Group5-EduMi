@@ -11,6 +11,13 @@ dist/
 *.db-journal
 server/prisma/dev.db
 server/prisma/dev.db-journal
+server/prisma/test.db*
+server/prisma/ci.db*
+
+# Test artifacts
+test-results/
+playwright-report/
+blob-report/
 
 # Logs & Editors
 *.log
