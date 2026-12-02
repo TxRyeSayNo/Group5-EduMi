@@ -21,3 +21,19 @@ export interface CreateClassroomPayload {
 }
 
 export type UpdateClassroomPayload = Partial<CreateClassroomPayload>;
+
+export type EnrollmentStatus = "pending" | "accepted" | "rejected";
+
+export interface Enrollment {
+  id: number;
+  studentName: string;
+  status: EnrollmentStatus;
+  classroomId: number;
+  createdAt: string;
+}
+
+export interface JoinClassroomResponse {
+  message: string;
+  enrollment: Enrollment;
+  classroom: Classroom;
+}
