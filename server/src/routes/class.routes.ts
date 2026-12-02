@@ -15,14 +15,32 @@ function generateClassCode(): string {
   return code;
 }
 
-// GET /api/classes - List all classrooms
-router.get("/", async (_req: Request, res: Response) => {
+// GET /api/classes - List classrooms with optional ?q= and ?subject= filters
+router.get("/", async (req: Request, res: Response) => {
+  const rawQuery = typeof req.query.q === "string" ? req.query.q.trim().toLowerCase() : "";
+  const rawSubject = typeof req.query.subject === "string" ? req.query.subject.trim() : "";
+
   try {
     const classrooms = await prisma.classroom.findMany({
+      where:
+        rawSubject && rawSubject.toLowerCase() !== "all"
+          ? { subject: rawSubject }
+          : undefined,
       orderBy: { createdAt: "desc" },
     });
-    res.json(classrooms);
-  } catch (error) {
+
+    const filtered = rawQuery
+      ? classrooms.filter(
+          (c) =>
+            c.name.toLowerCase().includes(rawQuery) ||
+            c.subject.toLowerCase().includes(rawQuery) ||
+            c.code.toLowerCase().includes(rawQuery) ||
+            c.teacherName.toLowerCase().includes(rawQuery)
+        )
+      : classrooms;
+
+    res.json(filtered);
+  } catch {
     res.status(500).json({ error: "Failed to fetch classrooms" });
   }
 });
