@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useMemo } from "react";
 import { Classroom, CreateClassroomPayload } from "../types";
-import { fetchClassrooms, createClassroom, updateClassroom, deleteClassroom, joinClassroom } from "../api/classes";
+import { fetchClassrooms, createClassroom, updateClassroom, deleteClassroom } from "../api/classes";
+import { JoinClassroomBar } from "../components/JoinClassroomBar";
 
 export function ClassroomsPage() {
   const [classrooms, setClassrooms] = useState<Classroom[]>([]);
@@ -20,10 +21,6 @@ export function ClassroomsPage() {
 
   // Edit state
   const [editingClass, setEditingClass] = useState<Classroom | null>(null);
-
-  // Student join code state
-  const [joinCode, setJoinCode] = useState("");
-  const [joining, setJoining] = useState(false);
 
   // Filter & Search states
   const [searchQuery, setSearchQuery] = useState("");
@@ -102,23 +99,6 @@ export function ClassroomsPage() {
     }
   }
 
-  async function handleJoinClass(e: React.FormEvent) {
-    e.preventDefault();
-    if (!joinCode.trim()) return;
-
-    setJoining(true);
-    setApiError(null);
-    try {
-      const res = await joinClassroom(joinCode.trim());
-      showToast(res.message);
-      setJoinCode("");
-    } catch (err: any) {
-      setApiError(err.message);
-    } finally {
-      setJoining(false);
-    }
-  }
-
   function startEdit(c: Classroom) {
     setEditingClass(c);
     setName(c.name);
@@ -188,23 +168,14 @@ export function ClassroomsPage() {
       {toastMessage && <div className="alert alert-success">{toastMessage}</div>}
       {apiError && <div className="alert alert-error">{apiError}</div>}
 
-      {/* Student join widget */}
-      <section className="join-widget">
-        <form onSubmit={handleJoinClass} className="join-form">
-          <span>🔑 <strong>Dành cho Học sinh:</strong> Tham gia lớp bằng mã:</span>
-          <input
-            type="text"
-            placeholder="Nhập mã 6 ký tự (VD: ED1001)"
-            value={joinCode}
-            onChange={(e) => setJoinCode(e.target.value.toUpperCase())}
-            maxLength={10}
-            className="input-code"
-          />
-          <button type="submit" className="btn btn-secondary" disabled={joining || !joinCode.trim()}>
-            {joining ? "Đang kiểm tra..." : "Tham gia lớp"}
-          </button>
-        </form>
-      </section>
+      {/* Student join widget (US-03) */}
+      <JoinClassroomBar
+        onSuccess={(msg) => {
+          setApiError(null);
+          showToast(msg);
+        }}
+        onError={(msg) => setApiError(msg)}
+      />
 
       <div className="layout-grid">
         {/* Form Panel */}

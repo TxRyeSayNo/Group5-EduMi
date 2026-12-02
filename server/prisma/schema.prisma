@@ -8,14 +8,26 @@ generator client {
 }
 
 model Classroom {
-  id          Int      @id @default(autoincrement())
+  id          Int          @id @default(autoincrement())
   name        String
-  code        String   @unique
+  code        String       @unique
   subject     String
   grade       String
   description String?
   schedule    String?
-  teacherName String   @default("Giáo viên bộ môn")
-  createdAt   DateTime @default(now())
-  updatedAt   DateTime @updatedAt
+  teacherName String       @default("Giáo viên bộ môn")
+  createdAt   DateTime     @default(now())
+  updatedAt   DateTime     @updatedAt
+  enrollments Enrollment[]
+}
+
+model Enrollment {
+  id          Int       @id @default(autoincrement())
+  studentName String
+  status      String    @default("pending")
+  classroomId Int
+  classroom   Classroom @relation(fields: [classroomId], references: [id], onDelete: Cascade)
+  createdAt   DateTime  @default(now())
+
+  @@unique([classroomId, studentName])
 }
