@@ -21,6 +21,22 @@
   - Rejected adding login/authentication to the enrollment flow because authentication is explicitly Out of Scope in `docs/PRD.md`.
 - **What I learned:** Committing one small step at a time and keeping changes scoped to dedicated files prevents painful merge conflicts and makes diff review fast and reliable.
 
+### 2026-12-02 – Lab 04: Testing Setup, CI, Weak-Test Hunt & US-02 Test-First (TDD)
+- **Goal:** Set up Vitest + Supertest + Testing Library + Playwright + GitHub Actions CI, build >= 10 meaningful tests + 1 E2E, hunt & fix a weak test, and implement US-02 (View Classroom details & roster) strictly test-first.
+- **Key prompt(s):**
+  - Setup: `"Set up testing for this repo following CLAUDE.md: server Vitest + Supertest with separate test.db, client Testing Library + jsdom, root Playwright E2E, and GitHub Actions CI."`
+  - TDD: `"Implement US-02 so that the tests in server/tests/classroom-detail.test.ts pass. You must NOT modify the test files."`
+- **What the agent did:** Split `server/src/app.ts` and `server/src/db.ts`, configured `server/.env.test` (`file:./test.db`) and `.github/workflows/ci.yml`, added 20 unit/API tests + 1 Playwright E2E test, and implemented `GET /api/classes/:id` roster + `ClassroomDetailModal.tsx` after the failing RED test commit.
+- **What I checked:**
+  - Verified commit history has `test: US-02 acceptance tests (failing)` strictly BEFORE `feat: US-02 classroom details and roster (tests green)`.
+  - Verified `git diff` on `server/tests/classroom-detail.test.ts` was empty after implementation and no test values were hard-coded.
+  - Verified `npm test` (20 passed), `npm run build` (0 errors), and `npm run test:e2e` (1 passed) without touching `dev.db`.
+- **What was wrong / what I changed (Weak-Test Hunt):**
+  - **Weak test found:** `US-01 AC1: creates a classroom` in `server/tests/classes.test.ts` initially only asserted `expect(res.body).toBeTruthy()`.
+  - **Why it was weak:** An empty object `{}` or a response missing `code`/`id` (or even skipping the DB insert) would still pass.
+  - **Fix (commit `6fca464`):** Replaced with `toMatchObject({ id: expect.any(Number), name, subject, grade, code: expect.stringMatching(/^[A-Z0-9]{6}$/) })` plus `expect(await prisma.classroom.count()).toBe(1)`.
+- **What I learned:** Writing failing tests first and verifying DB side effects guarantees the code actually implements the PRD rather than passing superficial assertions.
+
 ---
 
 ## Final reflection (Session 10, ~1 page)

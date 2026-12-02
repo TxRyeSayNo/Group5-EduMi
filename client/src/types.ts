@@ -37,3 +37,8 @@ export interface JoinClassroomResponse {
   enrollment: Enrollment;
   classroom: Classroom;
 }
+
+export interface ClassroomDetail extends Classroom {
+  studentCount: number;
+  enrollments: Enrollment[];
+}

@@ -3,6 +3,7 @@ import { ClassroomSearchBar } from "../components/ClassroomSearchBar";
 import { Classroom, CreateClassroomPayload } from "../types";
 import { fetchClassrooms, createClassroom, updateClassroom, deleteClassroom } from "../api/classes";
 import { JoinClassroomBar } from "../components/JoinClassroomBar";
+import { ClassroomDetailModal } from "../components/ClassroomDetailModal";
 
 export function ClassroomsPage() {
   const [classrooms, setClassrooms] = useState<Classroom[]>([]);
@@ -20,8 +21,9 @@ export function ClassroomsPage() {
   const [inlineErrors, setInlineErrors] = useState<{ [key: string]: string }>({});
   const [submitting, setSubmitting] = useState(false);
 
-  // Edit state
+  // Edit & detail modal state
   const [editingClass, setEditingClass] = useState<Classroom | null>(null);
+  const [selectedDetailId, setSelectedDetailId] = useState<number | null>(null);
 
   // Filter & Search states
   const [searchQuery, setSearchQuery] = useState("");
@@ -298,6 +300,12 @@ export function ClassroomsPage() {
                   {c.description && <p className="class-desc">{c.description}</p>}
 
                   <div className="class-actions">
+                    <button
+                      className="btn-sm"
+                      onClick={() => setSelectedDetailId(c.id)}
+                    >
+                      Chi tiết
+                    </button>
                     <button className="btn-sm btn-edit" onClick={() => startEdit(c)}>
                       Chỉnh sửa
                     </button>
@@ -311,6 +319,13 @@ export function ClassroomsPage() {
           )}
         </section>
       </div>
+
+      {selectedDetailId !== null && (
+        <ClassroomDetailModal
+          classroomId={selectedDetailId}
+          onClose={() => setSelectedDetailId(null)}
+        />
+      )}
     </div>
   );
 }

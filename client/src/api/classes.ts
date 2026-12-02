@@ -1,4 +1,4 @@
-import { Classroom, CreateClassroomPayload, UpdateClassroomPayload } from "../types";
+import { Classroom, ClassroomDetail, CreateClassroomPayload, UpdateClassroomPayload } from "../types";
 
 export interface FetchClassroomsParams {
   q?: string;
@@ -22,6 +22,15 @@ export async function fetchClassrooms(params?: FetchClassroomsParams): Promise<C
     throw new Error(errorData.error || "Failed to fetch classrooms");
   }
   return response.json() as Promise<Classroom[]>;
+}
+
+export async function fetchClassroomDetail(id: number): Promise<ClassroomDetail> {
+  const response = await fetch(`/api/classes/${id}`);
+  if (!response.ok) {
+    const errorData = (await response.json().catch(() => ({}))) as { error?: string };
+    throw new Error(errorData.error || "Failed to fetch classroom details");
+  }
+  return response.json() as Promise<ClassroomDetail>;
 }
 
 export async function createClassroom(payload: CreateClassroomPayload): Promise<Classroom> {

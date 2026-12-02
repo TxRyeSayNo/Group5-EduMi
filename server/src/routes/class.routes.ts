@@ -44,20 +44,30 @@ router.get("/", async (req: Request, res: Response) => {
   }
 });
 
-// GET /api/classes/:id - Get single classroom
+// GET /api/classes/:id - Get single classroom with student count and roster (US-02)
 router.get("/:id", async (req: Request, res: Response) => {
   const id = Number(req.params.id);
-  if (isNaN(id)) {
+  if (Number.isNaN(id)) {
     return res.status(400).json({ error: "Invalid classroom ID" });
   }
 
   try {
-    const classroom = await prisma.classroom.findUnique({ where: { id } });
+    const classroom = await prisma.classroom.findUnique({
+      where: { id },
+      include: {
+        enrollments: {
+          orderBy: { createdAt: "desc" },
+        },
+      },
+    });
     if (!classroom) {
       return res.status(404).json({ error: "Classroom not found" });
     }
-    res.json(classroom);
-  } catch (error) {
+    res.json({
+      ...classroom,
+      studentCount: classroom.enrollments.length,
+    });
+  } catch {
     res.status(500).json({ error: "Failed to fetch classroom" });
   }
 });
