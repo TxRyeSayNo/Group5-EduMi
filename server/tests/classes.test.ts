@@ -17,8 +17,14 @@ describe("US-01: Classroom CRUD API (/api/classes)", () => {
     });
 
     expect(res.status).toBe(201);
-    // Weak assertion (to be caught & hardened in Weak-test hunt)
-    expect(res.body).toBeTruthy();
+    expect(res.body).toMatchObject({
+      id: expect.any(Number),
+      name: "Toán cao cấp K12",
+      subject: "Toán học",
+      grade: "Lớp 12",
+      code: expect.stringMatching(/^[A-Z0-9]{6}$/),
+    });
+    expect(await prisma.classroom.count()).toBe(1);
   });
 
   it("AC2: returns 400 and saves nothing when class name is empty", async () => {
