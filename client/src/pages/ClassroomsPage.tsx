@@ -26,7 +26,7 @@ export function ClassroomsPage() {
   const [joinCode, setJoinCode] = useState("");
   const [joining, setJoining] = useState(false);
 
-  // Filter & Search states (US-04)
+  // Filter & Search states
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedSubject, setSelectedSubject] = useState<string>("all");
 
