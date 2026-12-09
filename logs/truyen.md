@@ -76,6 +76,19 @@
   - Documented `npm audit` findings honestly (`deepmerge-ts`/`effect` dev-only via Prisma CLI; `zod@4` breaking upgrade scheduled for Session 8 with immediate 100kb/max-length mitigations).
 - **What I learned:** Automated CRUD from AI agents almost always omits server-side ownership checks and strict error handlers — writing red security tests first proves both the exploit and the fix.
 
+### 2026-12-09 – Lab 08: Human vs. AI Code Review Comparison & 5-Step Bug Hunt
+- **Goal:** Prepare a ~150-line Feature 5 PR (`US-07` Export Roster CSV) for cross-team review, run an empirical Human vs. AI review comparison (`docs/review-comparison.md`), derive data-backed heuristics, and debug 5 real bugs systematically (`docs/bug-hunt.md`).
+- **What the agent did:** Implemented `GET /api/classes/:id/enrollments/export` + `escapeCsvCell` on `feat/us-07-export-roster-csv` (151 lines), reproduced 5 real bugs as failing tests (`396ac35`), fixed all 5 at the root cause (42/42 tests green), and documented review metrics & bug-hunt notes.
+- **What I checked:**
+  - Confirmed 5/5 bug-hunt tests FAILED before fixing and 42/42 unit+API + 2/2 E2E tests PASSED after without touching `bug-hunt-regression.test.ts`.
+  - Audited every AI review finding for false positives (3/7 were false positives: 2 `[performance]` + 1 `[security]` on server-generated code).
+- **What was wrong / what I changed:**
+  - Caught 2 cases where the agent's first debugging hypothesis was wrong (Bug 2: blamed missing `.trim()` instead of SQLite case-sensitive collation; Bug 3: blamed Prisma default instead of Zod `.default()` ignoring trimmed `""`).
+  - Caught a subtle Zod `.partial().transform()` trap on Bug 3 so partial `PUT` updates never overwrite `teacherName` when omitted.
+- **Exit Ticket (Personal rule for trusting AI review):**
+  > *"I trust AI review to flag security regex/validation edge cases (like leading-space CSV injection), but I never accept its `[performance]` suggestions without real measurements and I always verify `[correctness]` manually against the PRD."*
+- **What I learned:** Combining a fast AI first pass with human business-logic review and strict Red $\rightarrow$ Green debugging catches far more real defects than either side alone.
+
 ---
 
 ## Final reflection (Session 10, ~1 page)
