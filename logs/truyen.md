@@ -65,6 +65,17 @@
   - *Worse:* Knows nothing about our real API/Prisma schema or tests (outputs mock data, skips loading/error/empty states, and frequently omits visible `<label>` accessibility attributes).
 - **What I learned:** A mini design token file (`tokens.css`) combined with an automated E2E suite lets us iterate quickly on UI without breaking backend contracts or accessibility.
 
+### 2026-12-09 – Lab 07: Security Audit, 3 Root-Cause Fixes & Semgrep CI
+- **Goal:** Run SAST/dependency/AI security reviews on EduMi, triage all findings honestly (including false positives and 5 manual checks), fix 3 real vulnerabilities at their root cause with TDD regression tests, and add Semgrep + `npm audit` to CI and Security rules to `CLAUDE.md`.
+- **What the agent did:** Added 8 failing security regression tests (`server/tests/security.test.ts`), then fixed F1 (server-side `ownerId` ownership checks returning 403), F2 (Zod `.strict()` anti-mass-assignment + query length validation), and F3 (global error handler hiding stack traces, restricted CORS, `nosniff`/`DENY` headers, 100kb limit); updated `.github/workflows/ci.yml`, `.semgrepignore`, `CLAUDE.md`, and `docs/security-report.md`.
+- **What I checked:**
+  - Confirmed 7/8 tests in `security.test.ts` FAILED before our fixes (`d97c1d4`) and 33/33 unit+API tests + 2/2 E2E tests PASSED after (`203654d`, `43393b0`, `910a537`).
+  - Verified zero `nosemgrep`, `eslint-disable`, `@ts-ignore`, or `.skip` were added, and verified zero `.env` or hardcoded secrets exist in git history.
+- **What was wrong / what I changed:**
+  - Verified AI review's "SQL injection in search" warning was a false positive (Prisma uses parameterized queries) by adding an explicit test sending `' OR 1=1 --`.
+  - Documented `npm audit` findings honestly (`deepmerge-ts`/`effect` dev-only via Prisma CLI; `zod@4` breaking upgrade scheduled for Session 8 with immediate 100kb/max-length mitigations).
+- **What I learned:** Automated CRUD from AI agents almost always omits server-side ownership checks and strict error handlers — writing red security tests first proves both the exploit and the fix.
+
 ---
 
 ## Final reflection (Session 10, ~1 page)

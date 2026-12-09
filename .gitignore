@@ -14,10 +14,13 @@ server/prisma/dev.db-journal
 server/prisma/test.db*
 server/prisma/ci.db*
 
-# Test artifacts
+# Test & security scan artifacts
 test-results/
 playwright-report/
 blob-report/
+semgrep.txt
+semgrep-after.txt
+npm-audit.json
 
 # Logs & Editors
 *.log
