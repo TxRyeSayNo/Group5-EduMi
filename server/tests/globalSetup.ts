@@ -11,9 +11,13 @@ export function setup() {
     throw new Error("Refusing to run tests against dev.db! Check server/.env.test.");
   }
 
-  execSync("npx prisma migrate deploy", {
+  execSync("npx --no-install prisma migrate deploy", {
     cwd: serverDir,
-    env: { ...process.env, DATABASE_URL: testDbUrl },
-    stdio: "pipe",
+    env: {
+      ...process.env,
+      DATABASE_URL: testDbUrl,
+      npm_config_update_notifier: "false",
+    },
+    stdio: "ignore",
   });
 }

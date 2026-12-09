@@ -19,6 +19,7 @@ model Classroom {
   createdAt   DateTime     @default(now())
   updatedAt   DateTime     @updatedAt
   enrollments Enrollment[]
+  assignments Assignment[]
 }
 
 model Enrollment {
@@ -30,4 +31,14 @@ model Enrollment {
   createdAt   DateTime  @default(now())
 
   @@unique([classroomId, studentName])
+}
+
+model Assignment {
+  id          Int       @id @default(autoincrement())
+  title       String
+  description String?
+  dueAt       DateTime
+  classroomId Int
+  classroom   Classroom @relation(fields: [classroomId], references: [id], onDelete: Cascade)
+  createdAt   DateTime  @default(now())
 }
