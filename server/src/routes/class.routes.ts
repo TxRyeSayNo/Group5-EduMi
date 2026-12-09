@@ -1,5 +1,6 @@
 import { Router, Request, Response } from "express";
 import { prisma } from "../db.js";
+import { getCallerId } from "../middleware/caller.js";
 import { createClassroomSchema, updateClassroomSchema } from "../schemas/class.schema.js";
 
 const router = Router();
@@ -89,7 +90,13 @@ router.post("/", async (req: Request, res: Response) => {
 
     const created = await prisma.classroom.create({
       data: {
-        ...parseResult.data,
+        name: parseResult.data.name,
+        subject: parseResult.data.subject,
+        grade: parseResult.data.grade,
+        description: parseResult.data.description,
+        schedule: parseResult.data.schedule,
+        teacherName: parseResult.data.teacherName,
+        ownerId: getCallerId(req),
         code,
       },
     });
@@ -135,10 +142,20 @@ router.put("/:id", async (req: Request, res: Response) => {
     if (!existing) {
       return res.status(404).json({ error: "Classroom not found" });
     }
+    if (existing.ownerId !== getCallerId(req)) {
+      return res.status(403).json({ error: "Forbidden: you do not own this classroom" });
+    }
 
     const updated = await prisma.classroom.update({
       where: { id },
-      data: parseResult.data,
+      data: {
+        name: parseResult.data.name,
+        subject: parseResult.data.subject,
+        grade: parseResult.data.grade,
+        description: parseResult.data.description,
+        schedule: parseResult.data.schedule,
+        teacherName: parseResult.data.teacherName,
+      },
     });
     res.json(updated);
   } catch (error) {
@@ -157,6 +174,9 @@ router.delete("/:id", async (req: Request, res: Response) => {
     const existing = await prisma.classroom.findUnique({ where: { id } });
     if (!existing) {
       return res.status(404).json({ error: "Classroom not found" });
+    }
+    if (existing.ownerId !== getCallerId(req)) {
+      return res.status(403).json({ error: "Forbidden: you do not own this classroom" });
     }
 
     await prisma.classroom.delete({ where: { id } });

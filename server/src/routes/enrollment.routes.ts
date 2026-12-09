@@ -1,5 +1,6 @@
 import { Router, Request, Response } from "express";
 import { prisma } from "../db.js";
+import { getCallerId } from "../middleware/caller.js";
 import {
   joinClassroomSchema,
   updateEnrollmentStatusSchema,
@@ -101,6 +102,14 @@ router.patch("/:id/enrollments/:enrollmentId", async (req: Request, res: Respons
   }
 
   try {
+    const classroom = await prisma.classroom.findUnique({ where: { id: classroomId } });
+    if (!classroom) {
+      return res.status(404).json({ error: "Classroom not found" });
+    }
+    if (classroom.ownerId !== getCallerId(req)) {
+      return res.status(403).json({ error: "Forbidden: you do not own this classroom" });
+    }
+
     const existing = await prisma.enrollment.findFirst({
       where: { id: enrollmentId, classroomId },
     });

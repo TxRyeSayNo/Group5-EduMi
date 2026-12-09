@@ -1,5 +1,6 @@
 import { Router, Request, Response } from "express";
 import { prisma } from "../db.js";
+import { getCallerId } from "../middleware/caller.js";
 import { createAssignmentSchema } from "../schemas/assignment.schema.js";
 
 const router = Router();
@@ -66,6 +67,9 @@ router.post("/:id/assignments", async (req: Request, res: Response) => {
     if (!classroom) {
       return res.status(404).json({ error: "Classroom not found" });
     }
+    if (classroom.ownerId !== getCallerId(req)) {
+      return res.status(403).json({ error: "Forbidden: you do not own this classroom" });
+    }
 
     const created = await prisma.assignment.create({
       data: {
@@ -94,6 +98,14 @@ router.delete("/:id/assignments/:assignmentId", async (req: Request, res: Respon
   }
 
   try {
+    const classroom = await prisma.classroom.findUnique({ where: { id: classroomId } });
+    if (!classroom) {
+      return res.status(404).json({ error: "Classroom not found" });
+    }
+    if (classroom.ownerId !== getCallerId(req)) {
+      return res.status(403).json({ error: "Forbidden: you do not own this classroom" });
+    }
+
     const existing = await prisma.assignment.findFirst({
       where: { id: assignmentId, classroomId },
     });
