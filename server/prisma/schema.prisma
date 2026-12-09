@@ -16,6 +16,7 @@ model Classroom {
   description String?
   schedule    String?
   teacherName String       @default("Giáo viên bộ môn")
+  ownerId     String       @default("teacher-demo")
   createdAt   DateTime     @default(now())
   updatedAt   DateTime     @updatedAt
   enrollments Enrollment[]
