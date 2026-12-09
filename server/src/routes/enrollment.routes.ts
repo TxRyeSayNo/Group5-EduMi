@@ -1,6 +1,7 @@
 import { Router, Request, Response } from "express";
 import { prisma } from "../db.js";
 import { getCallerId } from "../middleware/caller.js";
+import { buildRosterCsv } from "../utils/csv.js";
 import {
   joinClassroomSchema,
   updateEnrollmentStatusSchema,
@@ -84,6 +85,39 @@ router.get("/:id/enrollments", async (req: Request, res: Response) => {
     });
   } catch {
     res.status(500).json({ error: "Failed to fetch enrollments" });
+  }
+});
+
+// GET /api/classes/:id/enrollments/export - Export classroom roster as UTF-8 CSV (US-07)
+router.get("/:id/enrollments/export", async (req: Request, res: Response) => {
+  const classroomId = Number(req.params.id);
+  if (!Number.isInteger(classroomId) || classroomId <= 0) {
+    return res.status(400).json({ error: "Invalid classroom ID" });
+  }
+
+  try {
+    const classroom = await prisma.classroom.findUnique({ where: { id: classroomId } });
+    if (!classroom) {
+      return res.status(404).json({ error: "Classroom not found" });
+    }
+    if (classroom.ownerId !== getCallerId(req)) {
+      return res.status(403).json({ error: "Forbidden: you do not own this classroom" });
+    }
+
+    const enrollments = await prisma.enrollment.findMany({
+      where: { classroomId },
+      orderBy: { createdAt: "asc" },
+    });
+
+    const csv = buildRosterCsv(classroom.code, enrollments);
+    res.setHeader("Content-Type", "text/csv; charset=utf-8");
+    res.setHeader(
+      "Content-Disposition",
+      `attachment; filename="roster-${classroom.code}.csv"`
+    );
+    res.status(200).send(csv);
+  } catch {
+    res.status(500).json({ error: "Failed to export roster" });
   }
 });
 

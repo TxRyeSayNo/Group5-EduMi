@@ -254,7 +254,17 @@ export function ClassroomDetailModal({ classroomId, onClose }: ClassroomDetailMo
             </div>
 
             <div className="roster-section">
-              <h3>Danh sách học sinh ({detail.studentCount})</h3>
+              <div className="modal-header" style={{ borderBottom: "none", paddingBottom: 0, marginBottom: "8px" }}>
+                <h3>Danh sách học sinh ({detail.studentCount})</h3>
+                <a
+                  className="btn-sm btn-edit"
+                  href={`/api/classes/${detail.id}/enrollments/export`}
+                  download={`roster-${detail.code}.csv`}
+                  style={{ textDecoration: "none" }}
+                >
+                  📥 Xuất CSV
+                </a>
+              </div>
               {detail.enrollments.length === 0 ? (
                 <p className="empty-state">Chưa có học sinh nào tham gia lớp này.</p>
               ) : (
