@@ -1,0 +1,57 @@
+/* Mini Design System Tokens – EduMi Virtual Classroom (Lab 06) */
+/* All foreground/background pairs verified >= 4.5:1 WCAG AA contrast */
+
+:root {
+  /* Primary & Accent Colours */
+  --color-primary: #0f766e;
+  --color-primary-hover: #115e59;
+  --color-primary-soft: #f0fdfa;
+  --color-primary-border: #99f6e4;
+
+  --color-accent: #d97706;
+  --color-accent-bg: #fef3c7;
+  --color-accent-text: #92400e;
+
+  /* Neutral Greys & Surfaces */
+  --color-surface: #ffffff;
+  --color-gray-50: #f9fafb;
+  --color-gray-100: #f3f4f6;
+  --color-gray-200: #e5e7eb;
+  --color-gray-300: #d1d5db;
+  --color-gray-500: #4b5563;
+  --color-gray-900: #111827;
+
+  /* Semantic Colours */
+  --color-danger: #b91c1c;
+  --color-danger-bg: #fef2f2;
+  --color-danger-border: #fecaca;
+  --color-success: #047857;
+  --color-success-bg: #ecfdf5;
+
+  /* Typography: 2 heading sizes + 1 body size */
+  --font-family-base: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-size-h1: 1.75rem;   /* 28px */
+  --font-size-h2: 1.25rem;   /* 20px */
+  --font-size-body: 1rem;    /* 16px */
+  --font-size-sm: 0.875rem;  /* 14px */
+  --font-size-xs: 0.75rem;   /* 12px */
+
+  /* Spacing Scale */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-6: 1.5rem;
+  --space-8: 2rem;
+
+  /* Radii & Shadows */
+  --radius: 0.5rem;
+  --radius-lg: 0.75rem;
+  --radius-pill: 9999px;
+  --shadow-sm: 0 1px 3px rgba(17, 24, 39, 0.08);
+  --shadow-md: 0 4px 12px rgba(17, 24, 39, 0.1);
+  --shadow-lg: 0 20px 25px -5px rgba(17, 24, 39, 0.2);
+
+  /* Keyboard Focus Ring */
+  --focus-outline: 3px solid #0f766e;
+}

@@ -58,3 +58,10 @@ logs/                    individual AI Engineering Logs (logs/<name>.md)
 - Tests use server/.env.test (test.db), never the dev database (dev.db).
 - Server test files run sequentially (fileParallelism: false) and clean tables in beforeEach.
 - E2E tests in e2e/ must use accessible role/label locators (getByRole, getByLabel), not brittle CSS selectors.
+
+## UI rules
+- Use only the tokens in client/src/styles/tokens.css for colours and spacing. No hex codes in components.
+- Every input has a visible <label>. Buttons have text or aria-label.
+- Never remove keyboard focus outlines (`outline: none` without a visible `:focus-visible` ring).
+- Every list page handles loading, error and empty states.
+- All screens must work at 375 px mobile width with no horizontal scroll bar.
