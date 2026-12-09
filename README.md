@@ -106,3 +106,17 @@ EduMi_AICourse/
 ├── README.md                  # Hướng dẫn cài đặt và vận hành
 └── package.json               # Monorepo workspaces
 ```
+
+---
+
+## 7. Team & roles (from Session 6 – Role Rotation)
+
+| Member | Role (Sessions 1–5) | Role (Sessions 6–10) |
+|---|---|---|
+| TruyenPD (Rye) | Tech lead | Security & DevOps lead |
+| UyenNhi | Product / Spec owner | QA / Test lead |
+| Thành viên 3 *(cập nhật tên)* | QA / Test lead | Tech lead |
+| Thành viên 4 *(cập nhật tên)* | Security & DevOps lead | Reviewer |
+| Thành viên 5 *(cập nhật tên)* | Reviewer | Product / Spec owner |
+
+> Chi tiết bàn giao giữa các vai được lưu tại [docs/handover.md](docs/handover.md).

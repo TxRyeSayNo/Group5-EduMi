@@ -51,6 +51,20 @@
   - Hardened `server/tests/globalSetup.ts` with `npx --no-install` and `npm_config_update_notifier=false` so `prisma migrate deploy` never stalls on Windows.
 - **What I learned:** Scoping each automation with least-privilege tools (`allowed-tools`, `disallowedTools`, `disable-model-invocation`) saves real time while keeping safety boundaries explicit and auditable.
 
+### 2026-12-09 – Lab 06: Rapid UI Integration, Design Tokens, A11y & MVP Checkpoint (M2)
+- **Goal:** Explore 2 distinct UI layouts for the Classrooms screen, integrate the winning card-grid + filter-bar hybrid into our Vite React app with real API calls (zero `server/` edits), define `client/src/styles/tokens.css`, fix top 5 accessibility & 375 px responsive issues, and keep E2E green for the MVP demo.
+- **What the agent did:** Rendered Option A (compact list) vs. Option B (card grid) into `docs/ui/option-a.png` & `option-b.png`, created `client/src/styles/tokens.css` + `UI rules` in `CLAUDE.md`, wired `ClassroomCardGrid.tsx` to `client/src/api/classes.ts`, removed mock data, fixed top 5 a11y/375 px issues, and added a 375 px Playwright E2E test.
+- **What I checked:**
+  - Verified `git diff --stat feat/us-06-assignment-reminders -- server/` is empty (zero backend changes).
+  - Verified zero hardcoded hex colors remain outside `client/src/styles/tokens.css`.
+  - Ran `npm test` (25 passed), `npm run build` (0 errors), and `npm run test:e2e` (2 passed: desktop CRUD flow + 375 px mobile zero-overflow check).
+- **What was wrong / what I changed:**
+  - Caught an E2E strict-mode collision when adding `aria-label="Lọc theo môn học"` to the filter button group — it caused `getByLabel(/Môn học/i)` to match both `<select id="subject">` and the group `<div>`. Renamed the group label to `"Subject filters"` so the Lab 4 E2E locator stayed intact.
+- **Exit ticket reflection (App generator vs. Coding agent):**
+  - *Better:* Rapidly visualizes 2 contrasting visual layouts with realistic spacing and colour hierarchy in minutes.
+  - *Worse:* Knows nothing about our real API/Prisma schema or tests (outputs mock data, skips loading/error/empty states, and frequently omits visible `<label>` accessibility attributes).
+- **What I learned:** A mini design token file (`tokens.css`) combined with an automated E2E suite lets us iterate quickly on UI without breaking backend contracts or accessibility.
+
 ---
 
 ## Final reflection (Session 10, ~1 page)
