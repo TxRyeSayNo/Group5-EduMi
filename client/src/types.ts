@@ -42,3 +42,26 @@ export interface ClassroomDetail extends Classroom {
   studentCount: number;
   enrollments: Enrollment[];
 }
+
+export interface Assignment {
+  id: number;
+  title: string;
+  description: string | null;
+  dueAt: string;
+  classroomId: number;
+  createdAt: string;
+  isDueSoon: boolean;
+}
+
+export interface AssignmentListResponse {
+  classroomId: number;
+  total: number;
+  dueSoonCount: number;
+  assignments: Assignment[];
+}
+
+export interface CreateAssignmentPayload {
+  title: string;
+  description?: string;
+  dueAt: string;
+}

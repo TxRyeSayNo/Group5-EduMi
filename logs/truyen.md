@@ -37,6 +37,20 @@
   - **Fix (commit `6fca464`):** Replaced with `toMatchObject({ id: expect.any(Number), name, subject, grade, code: expect.stringMatching(/^[A-Z0-9]{6}$/) })` plus `expect(await prisma.classroom.count()).toBe(1)`.
 - **What I learned:** Writing failing tests first and verifying DB side effects guarantees the code actually implements the PRD rather than passing superficial assertions.
 
+### 2026-12-09 – Lab 05: Custom Automations (.claude/, .mcp.json) & Feature 4 (US-06)
+- **Goal:** Turn our most repeated workflows into reusable project-scoped automations (`/test-and-fix` command, `/new-endpoint` skill, `code-reviewer` read-only subagent, Playwright MCP in `.mcp.json`), document them with Safety notes in `docs/automations.md`, and build Feature 4 (**US-06 – Class Assignment Reminders**) using them.
+- **Key prompt(s):**
+  - Automations: `claude mcp add --scope project playwright -- npx @playwright/mcp@latest`, `/test-and-fix server/tests/assignments.test.ts`, `@agent-code-reviewer review my branch before I open the PR`.
+- **What the agent did:** Created `.claude/commands/test-and-fix.md`, `.claude/skills/new-endpoint/SKILL.md` (+ templates), `.claude/agents/code-reviewer.md`, `.mcp.json`, and `docs/automations.md` on `chore/lab5-automations`; implemented US-06 (`Assignment` Prisma model, Zod schema, Express routes with 24h `isDueSoon` reminder flag, and UI in `ClassroomDetailModal.tsx`) on `feat/us-06-assignment-reminders`.
+- **What I checked:**
+  - Confirmed TDD commit order (`5335f03` failing tests strictly before implementation) and verified `server/tests/assignments.test.ts` was untouched.
+  - Ran `npm test` (25 passed: 23 server + 2 client), `npm run build` (0 errors), and `npm run test:e2e` (1 passed).
+  - Checked `.mcp.json` and `.claude/` contain zero API keys or hardcoded machine paths.
+- **What was wrong / what I changed:**
+  - Caught a weak `toBeDefined()` assertion in `.claude/skills/new-endpoint/templates/route.test.example.ts` and replaced it with `toMatch(/empty|required/i)` + DB count check before committing.
+  - Hardened `server/tests/globalSetup.ts` with `npx --no-install` and `npm_config_update_notifier=false` so `prisma migrate deploy` never stalls on Windows.
+- **What I learned:** Scoping each automation with least-privilege tools (`allowed-tools`, `disallowedTools`, `disable-model-invocation`) saves real time while keeping safety boundaries explicit and auditable.
+
 ---
 
 ## Final reflection (Session 10, ~1 page)

@@ -1,7 +1,12 @@
-import { useEffect, useState } from "react";
-import { ClassroomDetail, EnrollmentStatus } from "../types";
+import React, { useEffect, useState } from "react";
+import { Assignment, ClassroomDetail, EnrollmentStatus } from "../types";
 import { fetchClassroomDetail } from "../api/classes";
 import { updateEnrollmentStatus } from "../api/enrollments";
+import {
+  createClassroomAssignment,
+  deleteClassroomAssignment,
+  fetchClassroomAssignments,
+} from "../api/assignments";
 
 interface ClassroomDetailModalProps {
   classroomId: number;
@@ -10,17 +15,32 @@ interface ClassroomDetailModalProps {
 
 export function ClassroomDetailModal({ classroomId, onClose }: ClassroomDetailModalProps) {
   const [detail, setDetail] = useState<ClassroomDetail | null>(null);
+  const [assignments, setAssignments] = useState<Assignment[]>([]);
+  const [dueSoonCount, setDueSoonCount] = useState(0);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+
+  // Assignment form state (US-06)
+  const [assignmentTitle, setAssignmentTitle] = useState("");
+  const [assignmentDueAt, setAssignmentDueAt] = useState("");
+  const [assignmentError, setAssignmentError] = useState<string | null>(null);
+  const [savingAssignment, setSavingAssignment] = useState(false);
 
   useEffect(() => {
     let active = true;
     setLoading(true);
     setError(null);
 
-    fetchClassroomDetail(classroomId)
-      .then((data) => {
-        if (active) setDetail(data);
+    Promise.all([
+      fetchClassroomDetail(classroomId),
+      fetchClassroomAssignments(classroomId),
+    ])
+      .then(([detailData, assignmentData]) => {
+        if (active) {
+          setDetail(detailData);
+          setAssignments(assignmentData.assignments);
+          setDueSoonCount(assignmentData.dueSoonCount);
+        }
       })
       .catch((err: unknown) => {
         if (active) {
@@ -48,6 +68,52 @@ export function ClassroomDetailModal({ classroomId, onClose }: ClassroomDetailMo
       });
     } catch (err: unknown) {
       setError(err instanceof Error ? err.message : "Failed to update status");
+    }
+  }
+
+  async function handleAddAssignment(e: React.FormEvent) {
+    e.preventDefault();
+    if (!detail) return;
+
+    const trimmedTitle = assignmentTitle.trim();
+    if (!trimmedTitle) {
+      setAssignmentError("Assignment title is required");
+      return;
+    }
+    if (!assignmentDueAt) {
+      setAssignmentError("Due date is required");
+      return;
+    }
+
+    setAssignmentError(null);
+    setSavingAssignment(true);
+    try {
+      const isoDue = new Date(assignmentDueAt).toISOString();
+      await createClassroomAssignment(detail.id, {
+        title: trimmedTitle,
+        dueAt: isoDue,
+      });
+      const refreshed = await fetchClassroomAssignments(detail.id);
+      setAssignments(refreshed.assignments);
+      setDueSoonCount(refreshed.dueSoonCount);
+      setAssignmentTitle("");
+      setAssignmentDueAt("");
+    } catch (err: unknown) {
+      setAssignmentError(err instanceof Error ? err.message : "Failed to create assignment");
+    } finally {
+      setSavingAssignment(false);
+    }
+  }
+
+  async function handleDeleteAssignment(assignmentId: number) {
+    if (!detail) return;
+    try {
+      await deleteClassroomAssignment(detail.id, assignmentId);
+      const refreshed = await fetchClassroomAssignments(detail.id);
+      setAssignments(refreshed.assignments);
+      setDueSoonCount(refreshed.dueSoonCount);
+    } catch (err: unknown) {
+      setAssignmentError(err instanceof Error ? err.message : "Failed to delete assignment");
     }
   }
 
@@ -83,6 +149,75 @@ export function ClassroomDetailModal({ classroomId, onClose }: ClassroomDetailMo
                 <p>
                   <strong>Mô tả:</strong> {detail.description}
                 </p>
+              )}
+            </div>
+
+            {/* Assignments & 24h Reminders (US-06) */}
+            <div className="roster-section" style={{ marginBottom: "18px" }}>
+              <h3>
+                📝 Bài tập & Nhắc hạn ({assignments.length})
+                {dueSoonCount > 0 && (
+                  <span className="badge badge-code" style={{ marginLeft: "8px" }}>
+                    ⏰ {dueSoonCount} sắp đến hạn (&lt; 24h)
+                  </span>
+                )}
+              </h3>
+
+              <form onSubmit={handleAddAssignment} style={{ display: "flex", gap: "8px", flexWrap: "wrap", marginBottom: "10px" }} noValidate>
+                <input
+                  type="text"
+                  aria-label="Assignment title"
+                  placeholder="Tên bài tập mới..."
+                  value={assignmentTitle}
+                  onChange={(e) => {
+                    setAssignmentTitle(e.target.value);
+                    if (assignmentError) setAssignmentError(null);
+                  }}
+                  style={{ flex: "1 1 180px" }}
+                />
+                <input
+                  type="datetime-local"
+                  aria-label="Assignment due date"
+                  value={assignmentDueAt}
+                  onChange={(e) => {
+                    setAssignmentDueAt(e.target.value);
+                    if (assignmentError) setAssignmentError(null);
+                  }}
+                  style={{ flex: "0 1 190px" }}
+                />
+                <button type="submit" className="btn-sm btn-edit" disabled={savingAssignment}>
+                  {savingAssignment ? "Đang thêm..." : "+ Thêm bài tập"}
+                </button>
+              </form>
+              {assignmentError && <span className="error-text" style={{ marginBottom: "8px" }}>{assignmentError}</span>}
+
+              {assignments.length === 0 ? (
+                <p className="empty-state" style={{ padding: "12px" }}>Chưa có bài tập nào.</p>
+              ) : (
+                <ul className="roster-list">
+                  {assignments.map((a) => (
+                    <li key={a.id} className="roster-item">
+                      <div>
+                        <strong>{a.title}</strong>
+                        {a.isDueSoon && (
+                          <span className="badge badge-code" style={{ marginLeft: "6px" }}>
+                            ⏰ Sắp đến hạn (&lt; 24h)
+                          </span>
+                        )}
+                        <div style={{ fontSize: "0.78rem", color: "#64748b" }}>
+                          Hạn nộp: {new Date(a.dueAt).toLocaleString("vi-VN")}
+                        </div>
+                      </div>
+                      <button
+                        type="button"
+                        className="btn-sm btn-delete"
+                        onClick={() => handleDeleteAssignment(a.id)}
+                      >
+                        Xóa
+                      </button>
+                    </li>
+                  ))}
+                </ul>
               )}
             </div>
 
