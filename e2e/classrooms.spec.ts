@@ -30,3 +30,25 @@ test("main user flow: create classroom, verify in list, search, and delete", asy
   await card.getByRole("button", { name: "Xóa lớp" }).click();
   await expect(page.getByText(uniqueName)).toHaveCount(0);
 });
+
+test("responsive & accessibility: works at 375px mobile width with no horizontal scroll and labeled inputs", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 375, height: 667 });
+  await page.goto("/");
+
+  await expect(
+    page.getByRole("heading", { name: /EduMi Virtual Classroom/i })
+  ).toBeVisible();
+
+  // Verify all key inputs are accessible by visible label
+  await expect(page.getByLabel(/Tên học sinh/i)).toBeVisible();
+  await expect(page.getByLabel(/Mã lớp/i)).toBeVisible();
+  await expect(page.getByLabel(/Tên lớp học/i)).toBeVisible();
+
+  // Verify zero horizontal overflow at 375px (iPhone SE)
+  const overflow = await page.evaluate(() => {
+    return document.documentElement.scrollWidth - document.documentElement.clientWidth;
+  });
+  expect(overflow).toBeLessThanOrEqual(0);
+});

@@ -61,7 +61,7 @@ export function ClassroomSearchBar({
         </div>
       </div>
 
-      <div className="filter-buttons" role="group" aria-label="Lọc theo môn học">
+      <div className="filter-buttons" role="group" aria-label="Subject filters">
         {SUBJECT_FILTERS.map((item) => (
           <button
             key={item.value}
