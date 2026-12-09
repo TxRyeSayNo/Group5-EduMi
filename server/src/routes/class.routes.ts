@@ -1,7 +1,11 @@
 import { Router, Request, Response } from "express";
 import { prisma } from "../db.js";
 import { getCallerId } from "../middleware/caller.js";
-import { createClassroomSchema, updateClassroomSchema } from "../schemas/class.schema.js";
+import {
+  createClassroomSchema,
+  listClassroomsQuerySchema,
+  updateClassroomSchema,
+} from "../schemas/class.schema.js";
 
 const router = Router();
 
@@ -15,10 +19,16 @@ function generateClassCode(): string {
   return code;
 }
 
-// GET /api/classes - List classrooms with optional ?q= and ?subject= filters
+// GET /api/classes - List classrooms with validated ?q= and ?subject= filters
 router.get("/", async (req: Request, res: Response) => {
-  const rawQuery = typeof req.query.q === "string" ? req.query.q.trim().toLowerCase() : "";
-  const rawSubject = typeof req.query.subject === "string" ? req.query.subject.trim() : "";
+  const parsedQuery = listClassroomsQuerySchema.safeParse(req.query);
+  if (!parsedQuery.success) {
+    const message = parsedQuery.error.errors.map((e) => e.message).join(", ");
+    return res.status(400).json({ error: message });
+  }
+
+  const rawQuery = parsedQuery.data.q.toLowerCase();
+  const rawSubject = parsedQuery.data.subject;
 
   try {
     const classrooms = await prisma.classroom.findMany({
