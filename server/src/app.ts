@@ -1,6 +1,7 @@
 import express, { NextFunction, Request, Response } from "express";
 import cors from "cors";
 import { ZodError } from "zod";
+import { validateCallerHeader } from "./middleware/caller.js";
 import classRoutes from "./routes/class.routes.js";
 import enrollmentRoutes from "./routes/enrollment.routes.js";
 import assignmentRoutes from "./routes/assignment.routes.js";
@@ -38,6 +39,9 @@ app.use(
 
 // Cap JSON payload size to mitigate memory-exhaustion DoS
 app.use(express.json({ limit: "100kb" }));
+
+// Reject malformed X-Teacher-Id headers globally before any route runs
+app.use(validateCallerHeader);
 
 // Healthcheck
 app.get("/api/health", (_req, res) => {

@@ -25,16 +25,17 @@ router.post("/join", async (req: Request, res: Response) => {
       return res.status(404).json({ error: "Class code does not exist" });
     }
 
-    const existing = await prisma.enrollment.findUnique({
-      where: {
-        classroomId_studentName: {
-          classroomId: classroom.id,
-          studentName,
-        },
-      },
+    const existingEnrollments = await prisma.enrollment.findMany({
+      where: { classroomId: classroom.id },
+      select: { studentName: true },
     });
 
-    if (existing) {
+    const normalizedName = studentName.toLowerCase();
+    const isDuplicate = existingEnrollments.some(
+      (item) => item.studentName.toLowerCase() === normalizedName
+    );
+
+    if (isDuplicate) {
       return res.status(409).json({
         error: `${studentName} is already enrolled in ${classroom.name}`,
       });

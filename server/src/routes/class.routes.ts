@@ -55,10 +55,15 @@ router.get("/", async (req: Request, res: Response) => {
   }
 });
 
+function parsePositiveInt(raw: string): number | null {
+  const parsed = Number(raw);
+  return Number.isInteger(parsed) && parsed > 0 ? parsed : null;
+}
+
 // GET /api/classes/:id - Get single classroom with student count and roster (US-02)
 router.get("/:id", async (req: Request, res: Response) => {
-  const id = Number(req.params.id);
-  if (Number.isNaN(id)) {
+  const id = parsePositiveInt(req.params.id);
+  if (id === null) {
     return res.status(400).json({ error: "Invalid classroom ID" });
   }
 
@@ -136,8 +141,8 @@ router.post("/join", async (req: Request, res: Response) => {
 
 // PUT /api/classes/:id - Update classroom
 router.put("/:id", async (req: Request, res: Response) => {
-  const id = Number(req.params.id);
-  if (isNaN(id)) {
+  const id = parsePositiveInt(req.params.id);
+  if (id === null) {
     return res.status(400).json({ error: "Invalid classroom ID" });
   }
 
@@ -175,8 +180,8 @@ router.put("/:id", async (req: Request, res: Response) => {
 
 // DELETE /api/classes/:id - Delete classroom
 router.delete("/:id", async (req: Request, res: Response) => {
-  const id = Number(req.params.id);
-  if (isNaN(id)) {
+  const id = parsePositiveInt(req.params.id);
+  if (id === null) {
     return res.status(400).json({ error: "Invalid classroom ID" });
   }
 

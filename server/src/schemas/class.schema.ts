@@ -27,13 +27,13 @@ const baseClassroomSchema = z.object({
     .trim()
     .max(100, "Schedule must be at most 100 characters")
     .optional()
-    .default("Thứ 2, 4 (19:30 - 21:00)"),
+    .transform((val) => (val === undefined ? undefined : val.length > 0 ? val : "Thứ 2, 4 (19:30 - 21:00)")),
   teacherName: z
     .string()
     .trim()
     .max(50, "Teacher name must be at most 50 characters")
     .optional()
-    .default("Giáo viên bộ môn"),
+    .transform((val) => (val === undefined ? undefined : val.length > 0 ? val : "Giáo viên bộ môn")),
 });
 
 // .strict() rejects unexpected fields like ownerId, code, or id (prevents mass assignment)
