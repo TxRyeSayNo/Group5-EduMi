@@ -55,7 +55,8 @@ router.get("/", async (req: Request, res: Response) => {
   }
 });
 
-function parsePositiveInt(raw: string): number | null {
+function parsePositiveInt(raw: string | string[] | undefined): number | null {
+  if (typeof raw !== "string") return null;
   const parsed = Number(raw);
   return Number.isInteger(parsed) && parsed > 0 ? parsed : null;
 }
