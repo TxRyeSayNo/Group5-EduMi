@@ -44,38 +44,47 @@ export function JoinClassroomBar({ onSuccess, onError }: JoinClassroomBarProps) 
   }
 
   return (
-    <section className="join-widget">
+    <section className="join-widget" aria-label="Học sinh tham gia lớp bằng mã">
+      <p className="join-heading">🔑 Dành cho Học sinh: Tham gia lớp bằng mã 6 ký tự</p>
       <form onSubmit={handleSubmit} className="join-form" noValidate>
-        <span>
-          🔑 <strong>Dành cho Học sinh:</strong> Tham gia lớp bằng mã:
-        </span>
-        <input
-          type="text"
-          placeholder="Tên học sinh (VD: Minh Anh)"
-          value={studentName}
-          onChange={(e) => {
-            setStudentName(e.target.value);
-            if (inlineError) setInlineError(null);
-          }}
-          maxLength={80}
-          style={{ width: "200px" }}
-        />
-        <input
-          type="text"
-          placeholder="Mã 6 ký tự (VD: ED1001)"
-          value={joinCode}
-          onChange={(e) => {
-            setJoinCode(e.target.value.toUpperCase());
-            if (inlineError) setInlineError(null);
-          }}
-          maxLength={CLASS_CODE_LENGTH}
-          className="input-code"
-        />
-        <button type="submit" className="btn btn-secondary" disabled={joining}>
+        <div className="join-field">
+          <label htmlFor="join-student-name">Tên học sinh</label>
+          <input
+            id="join-student-name"
+            type="text"
+            placeholder="Tên học sinh (VD: Minh Anh)"
+            value={studentName}
+            onChange={(e) => {
+              setStudentName(e.target.value);
+              if (inlineError) setInlineError(null);
+            }}
+            maxLength={80}
+          />
+        </div>
+        <div className="join-field join-field-code">
+          <label htmlFor="join-class-code">Mã lớp</label>
+          <input
+            id="join-class-code"
+            type="text"
+            placeholder="Mã 6 ký tự (VD: ED1001)"
+            value={joinCode}
+            onChange={(e) => {
+              setJoinCode(e.target.value.toUpperCase());
+              if (inlineError) setInlineError(null);
+            }}
+            maxLength={CLASS_CODE_LENGTH}
+            className="input-code"
+          />
+        </div>
+        <button type="submit" className="btn btn-primary" disabled={joining}>
           {joining ? "Đang gửi..." : "Join Class"}
         </button>
       </form>
-      {inlineError && <span className="error-text">{inlineError}</span>}
+      {inlineError && (
+        <span className="error-text" role="alert">
+          {inlineError}
+        </span>
+      )}
     </section>
   );
 }

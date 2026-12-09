@@ -26,6 +26,15 @@ export function ClassroomDetailModal({ classroomId, onClose }: ClassroomDetailMo
   const [assignmentError, setAssignmentError] = useState<string | null>(null);
   const [savingAssignment, setSavingAssignment] = useState(false);
 
+  // Close modal with Escape key for keyboard accessibility
+  useEffect(() => {
+    function handleKeyDown(e: KeyboardEvent) {
+      if (e.key === "Escape") onClose();
+    }
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [onClose]);
+
   useEffect(() => {
     let active = true;
     setLoading(true);
@@ -118,21 +127,34 @@ export function ClassroomDetailModal({ classroomId, onClose }: ClassroomDetailMo
   }
 
   return (
-    <div className="modal-backdrop" role="dialog" aria-modal="true" aria-label="Classroom details">
+    <div
+      className="modal-backdrop"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="modal-classroom-title"
+    >
       <div className="modal-card">
         <div className="modal-header">
-          <h2>{detail ? detail.name : "Chi tiết lớp học"}</h2>
+          <h2 id="modal-classroom-title">{detail ? detail.name : "Chi tiết lớp học"}</h2>
           <button type="button" className="btn-sm" onClick={onClose} aria-label="Close details">
             ✕ Đóng
           </button>
         </div>
 
-        {loading && <p className="loading-state">Đang tải thông tin lớp...</p>}
-        {error && <div className="alert alert-error">{error}</div>}
+        {loading && (
+          <p className="loading-state" role="status">
+            Đang tải thông tin lớp...
+          </p>
+        )}
+        {error && (
+          <div className="alert alert-error" role="alert">
+            {error}
+          </div>
+        )}
 
         {detail && (
           <div>
-            <div className="class-meta" style={{ marginBottom: "14px" }}>
+            <div className="class-meta">
               <p>
                 <strong>Mã lớp:</strong> <span className="badge badge-code">{detail.code}</span>
               </p>
@@ -153,58 +175,68 @@ export function ClassroomDetailModal({ classroomId, onClose }: ClassroomDetailMo
             </div>
 
             {/* Assignments & 24h Reminders (US-06) */}
-            <div className="roster-section" style={{ marginBottom: "18px" }}>
+            <div className="roster-section">
               <h3>
-                📝 Bài tập & Nhắc hạn ({assignments.length})
+                📝 Bài tập &amp; Nhắc hạn ({assignments.length}){" "}
                 {dueSoonCount > 0 && (
-                  <span className="badge badge-code" style={{ marginLeft: "8px" }}>
+                  <span className="badge badge-code">
                     ⏰ {dueSoonCount} sắp đến hạn (&lt; 24h)
                   </span>
                 )}
               </h3>
 
-              <form onSubmit={handleAddAssignment} style={{ display: "flex", gap: "8px", flexWrap: "wrap", marginBottom: "10px" }} noValidate>
-                <input
-                  type="text"
-                  aria-label="Assignment title"
-                  placeholder="Tên bài tập mới..."
-                  value={assignmentTitle}
-                  onChange={(e) => {
-                    setAssignmentTitle(e.target.value);
-                    if (assignmentError) setAssignmentError(null);
-                  }}
-                  style={{ flex: "1 1 180px" }}
-                />
-                <input
-                  type="datetime-local"
-                  aria-label="Assignment due date"
-                  value={assignmentDueAt}
-                  onChange={(e) => {
-                    setAssignmentDueAt(e.target.value);
-                    if (assignmentError) setAssignmentError(null);
-                  }}
-                  style={{ flex: "0 1 190px" }}
-                />
-                <button type="submit" className="btn-sm btn-edit" disabled={savingAssignment}>
+              <form onSubmit={handleAddAssignment} className="assignment-form" noValidate>
+                <div>
+                  <label htmlFor="assignment-title">Tên bài tập</label>
+                  <input
+                    id="assignment-title"
+                    type="text"
+                    placeholder="Tên bài tập mới..."
+                    value={assignmentTitle}
+                    onChange={(e) => {
+                      setAssignmentTitle(e.target.value);
+                      if (assignmentError) setAssignmentError(null);
+                    }}
+                  />
+                </div>
+                <div>
+                  <label htmlFor="assignment-due">Hạn nộp</label>
+                  <input
+                    id="assignment-due"
+                    type="datetime-local"
+                    value={assignmentDueAt}
+                    onChange={(e) => {
+                      setAssignmentDueAt(e.target.value);
+                      if (assignmentError) setAssignmentError(null);
+                    }}
+                  />
+                </div>
+                <button
+                  type="submit"
+                  className="btn-sm btn-detail assignment-form-submit"
+                  disabled={savingAssignment}
+                >
                   {savingAssignment ? "Đang thêm..." : "+ Thêm bài tập"}
                 </button>
               </form>
-              {assignmentError && <span className="error-text" style={{ marginBottom: "8px" }}>{assignmentError}</span>}
+              {assignmentError && (
+                <span className="error-text" role="alert">
+                  {assignmentError}
+                </span>
+              )}
 
               {assignments.length === 0 ? (
-                <p className="empty-state" style={{ padding: "12px" }}>Chưa có bài tập nào.</p>
+                <p className="empty-state">Chưa có bài tập nào.</p>
               ) : (
                 <ul className="roster-list">
                   {assignments.map((a) => (
                     <li key={a.id} className="roster-item">
                       <div>
-                        <strong>{a.title}</strong>
+                        <strong>{a.title}</strong>{" "}
                         {a.isDueSoon && (
-                          <span className="badge badge-code" style={{ marginLeft: "6px" }}>
-                            ⏰ Sắp đến hạn (&lt; 24h)
-                          </span>
+                          <span className="badge badge-code">⏰ Sắp đến hạn (&lt; 24h)</span>
                         )}
-                        <div style={{ fontSize: "0.78rem", color: "#64748b" }}>
+                        <div className="assignment-due">
                           Hạn nộp: {new Date(a.dueAt).toLocaleString("vi-VN")}
                         </div>
                       </div>

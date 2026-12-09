@@ -37,31 +37,36 @@ export function ClassroomSearchBar({
 
   return (
     <div className="filter-bar">
-      <div className="search-box" style={{ display: "flex", gap: "6px" }}>
-        <input
-          type="text"
-          aria-label="Search classrooms"
-          placeholder="🔍 Tìm theo tên lớp, môn học hoặc mã lớp..."
-          value={inputValue}
-          onChange={(e) => setInputValue(e.target.value)}
-        />
-        {inputValue && (
-          <button
-            type="button"
-            className="btn-sm"
-            onClick={() => setInputValue("")}
-            aria-label="Clear search"
-          >
-            ✕
-          </button>
-        )}
+      <div>
+        <label htmlFor="classroom-search">Tìm kiếm lớp học</label>
+        <div className="search-box">
+          <input
+            id="classroom-search"
+            type="text"
+            aria-label="Search classrooms"
+            placeholder="🔍 Tìm theo tên lớp, môn học hoặc mã lớp..."
+            value={inputValue}
+            onChange={(e) => setInputValue(e.target.value)}
+          />
+          {inputValue && (
+            <button
+              type="button"
+              className="btn-sm"
+              onClick={() => setInputValue("")}
+              aria-label="Clear search"
+            >
+              ✕
+            </button>
+          )}
+        </div>
       </div>
 
-      <div className="filter-buttons" style={{ flexWrap: "wrap" }}>
+      <div className="filter-buttons" role="group" aria-label="Lọc theo môn học">
         {SUBJECT_FILTERS.map((item) => (
           <button
             key={item.value}
             type="button"
+            aria-pressed={selectedSubject === item.value}
             className={`btn-filter ${selectedSubject === item.value ? "active" : ""}`}
             onClick={() => onSubjectChange(item.value)}
           >
