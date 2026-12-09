@@ -4,6 +4,7 @@ import { Classroom, CreateClassroomPayload } from "../types";
 import { fetchClassrooms, createClassroom, updateClassroom, deleteClassroom } from "../api/classes";
 import { JoinClassroomBar } from "../components/JoinClassroomBar";
 import { ClassroomDetailModal } from "../components/ClassroomDetailModal";
+import { ClassroomCardGrid } from "../components/generated/ClassroomCardGrid";
 
 export function ClassroomsPage() {
   const [classrooms, setClassrooms] = useState<Classroom[]>([]);
@@ -152,13 +153,27 @@ export function ClassroomsPage() {
 
   return (
     <div className="container">
+      <a href="#main-content" className="skip-link">
+        Bỏ qua đến nội dung chính
+      </a>
+
       <header className="header">
         <h1>🎓 EduMi Virtual Classroom</h1>
-        <p className="subtitle">Hệ thống quản lý lớp học ảo, chia sẻ tài liệu và bài tập cho Giáo viên & Học sinh</p>
+        <p className="subtitle">
+          Hệ thống quản lý lớp học ảo, chia sẻ tài liệu và nhắc hạn bài tập 24h cho Giáo viên &amp; Học sinh
+        </p>
       </header>
 
-      {toastMessage && <div className="alert alert-success">{toastMessage}</div>}
-      {apiError && <div className="alert alert-error">{apiError}</div>}
+      {toastMessage && (
+        <div className="alert alert-success" role="status" aria-live="polite">
+          {toastMessage}
+        </div>
+      )}
+      {apiError && (
+        <div className="alert alert-error" role="alert">
+          {apiError}
+        </div>
+      )}
 
       {/* Student join widget (US-03) */}
       <JoinClassroomBar
@@ -169,7 +184,7 @@ export function ClassroomsPage() {
         onError={(msg) => setApiError(msg)}
       />
 
-      <div className="layout-grid">
+      <main id="main-content" className="layout-grid">
         {/* Form Panel */}
         <section className="form-card">
           <h2>{editingClass ? "✏️ Chỉnh sửa lớp học" : "➕ Tạo lớp học mới (Giáo viên)"}</h2>
@@ -262,7 +277,8 @@ export function ClassroomsPage() {
         </section>
 
         {/* List Panel */}
-        <section className="list-card">
+        <section className="list-card" aria-label="Danh sách lớp học">
+          <h2 className="list-heading">📚 Danh sách lớp học</h2>
           <ClassroomSearchBar
             selectedSubject={selectedSubject}
             totalCount={classrooms.length}
@@ -271,54 +287,23 @@ export function ClassroomsPage() {
           />
 
           {loading ? (
-            <div className="loading-state">Đang tải danh sách lớp học...</div>
+            <div className="loading-state" role="status">
+              Đang tải danh sách lớp học...
+            </div>
           ) : filteredClassrooms.length === 0 ? (
             <div className="empty-state">
               <p>📭 No classrooms found</p>
             </div>
           ) : (
-            <div className="classroom-grid">
-              {filteredClassrooms.map((c) => (
-                <article key={c.id} className="class-card">
-                  <div className="class-card-header">
-                    <div>
-                      <span className="badge badge-subject">{c.subject}</span>
-                      <span className="badge badge-grade">{c.grade}</span>
-                    </div>
-                    <span className="badge badge-code" title="Mã tham gia lớp">
-                      Code: <strong>{c.code}</strong>
-                    </span>
-                  </div>
-
-                  <h3>{c.name}</h3>
-
-                  <div className="class-meta">
-                    <p>👨‍🏫 {c.teacherName}</p>
-                    <p>⏰ {c.schedule || "Lịch linh hoạt"}</p>
-                  </div>
-
-                  {c.description && <p className="class-desc">{c.description}</p>}
-
-                  <div className="class-actions">
-                    <button
-                      className="btn-sm"
-                      onClick={() => setSelectedDetailId(c.id)}
-                    >
-                      Chi tiết
-                    </button>
-                    <button className="btn-sm btn-edit" onClick={() => startEdit(c)}>
-                      Chỉnh sửa
-                    </button>
-                    <button className="btn-sm btn-delete" onClick={() => handleDelete(c.id, c.name)}>
-                      Xóa lớp
-                    </button>
-                  </div>
-                </article>
-              ))}
-            </div>
+            <ClassroomCardGrid
+              classrooms={filteredClassrooms}
+              onViewDetail={(id) => setSelectedDetailId(id)}
+              onEdit={startEdit}
+              onDelete={handleDelete}
+            />
           )}
         </section>
-      </div>
+      </main>
 
       {selectedDetailId !== null && (
         <ClassroomDetailModal

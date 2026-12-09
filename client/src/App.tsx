@@ -1,5 +1,6 @@
-import { ClassroomsPage } from "./pages/ClassroomsPage";
+import "./styles/tokens.css";
 import "./App.css";
+import { ClassroomsPage } from "./pages/ClassroomsPage";
 
 export function App() {
   return <ClassroomsPage />;

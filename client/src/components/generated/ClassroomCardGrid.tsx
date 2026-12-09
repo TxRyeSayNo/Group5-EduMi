@@ -1,14 +1,14 @@
-import { MOCK_CLASSROOMS, MockClassroom } from "./mockClassrooms";
+import { Classroom } from "../../types";
 
 interface ClassroomCardGridProps {
-  classrooms?: MockClassroom[];
-  onViewDetail?: (id: number) => void;
-  onEdit?: (classroom: MockClassroom) => void;
-  onDelete?: (id: number, name: string) => void;
+  classrooms: Classroom[];
+  onViewDetail: (id: number) => void;
+  onEdit: (classroom: Classroom) => void;
+  onDelete: (id: number, name: string) => void;
 }
 
 export function ClassroomCardGrid({
-  classrooms = MOCK_CLASSROOMS,
+  classrooms,
   onViewDetail,
   onEdit,
   onDelete,
@@ -37,16 +37,24 @@ export function ClassroomCardGrid({
           {c.description && <p className="class-desc">{c.description}</p>}
 
           <div className="class-actions">
-            <button type="button" className="btn-sm btn-detail" onClick={() => onViewDetail?.(c.id)}>
+            <button
+              type="button"
+              className="btn-sm btn-detail"
+              onClick={() => onViewDetail(c.id)}
+            >
               Chi tiết
             </button>
-            <button type="button" className="btn-sm btn-edit" onClick={() => onEdit?.(c)}>
+            <button
+              type="button"
+              className="btn-sm btn-edit"
+              onClick={() => onEdit(c)}
+            >
               Chỉnh sửa
             </button>
             <button
               type="button"
               className="btn-sm btn-delete"
-              onClick={() => onDelete?.(c.id, c.name)}
+              onClick={() => onDelete(c.id, c.name)}
             >
               Xóa lớp
             </button>
